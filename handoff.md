@@ -108,5 +108,72 @@ GPU**, and nothing may point at a model hub). Not done here — would collide wi
 - No Podman container created for LocalAI (would conflict on :8080 with the live native instance).
 - No LocalAI Desktop AppImage downloaded/started (would conflict; not requested to replace native).
 - No changes to Kizzy code; Kizzy server not restarted; Kizzy chat on a local model not run.
-- No new GitHub repo created/pushed; local `git init` only. **Name this repo yourself** — choosing
-  now avoids another rename trap. 
+- ~~No new GitHub repo created/pushed~~ — GitHub repo `tyronne-os/KIZZY-HARNESS-V1` created by TJ
+  (2026-12-02 15:43 CST); local `origin` connected + auth verified; **not pushed** (needs word).
+
+## GitHub connection (2026-12-02 15:43 CST)
+
+- Remote: `origin` → `https://github.com/tyronne-os/KIZZY-HARNESS-V1.git` (HTTPS; add `git remote
+  add origin …` on fresh clones). Local folder `~/KIZZY-HARNESS-V1`, branch `main`, commit
+  `handoff.md`. `git fetch origin` + `git ls-remote origin` OK; remote currently **empty**.
+- **Sign-in auth:** `gh` CLI (`/home/nola2027/.local/bin/gh`), `gh auth status` → logged in to
+  github.com as **tyronne-os**, active, protocol `https`, keyring-backed, scopes `gist, read:org,
+  repo, workflow`. Git ops use that; no token pasted; nothing read from `~/.ssh`, keyring, or gh
+  config; no credential file touched. (Re-auth = `gh auth login`; interactive/browser is TJ's
+  step.) No push/publish without TJ's explicit word (`kizzy-version --push` exists in the other
+  repo; not used here). No HF remote.
+- Carried-over scar tissue: a previous repo rename + repo-name/folder mismatch caused churn; here
+  folder = remote name = `KIZZY-HARNESS-V1`; keep display names inside docs separate from repo id.
+
+## Deep-dive reference (read from KIZZY-BUILDER-LOCKED source; nothing under data/, no keys)
+
+- **What it is:** Kizzy Harness (was Kizzy Builder) private local agent workspace + Kizzy persona;
+  Kizzy Framework V1 (`docs/KIZZY_FRAMEWORK_V1.md`); **Kizzy Highclere** diffusion studio (was
+  Vanity/Beryl; routes/files keep `vanity`/`beryl-vanity`); estates Loft/Château/Highclere; Kizzy
+  Nine (was Seven); **THE BAR** eval; **Jev**; **Ashley** `node tools/mzpi.mjs`; V1 closed→V2;
+  current task `docs/RELAY_TASK_THEBAR.md`. Package `kizzy` v1.0.0; repo `VERSION` ~1.0.157
+  (read). Owner TJ (they/them). Original repo package.json `repository` field looks stale
+  (mentions Kognitively-KIZZY; actual `tyronne-os/KIZZY-BUILDER-LOCKED`).
+- **Server:** `server/server.mjs` ~5900-line `node:http`, no framework; `127.0.0.1:8099`
+  (`KIZZY_PORT`); `data/`; `web/`; ~221 `/api/*` in ~70 groups; `firstwall.mjs` DNS-rebinding
+  Host allowlist + CSRF; `nohf.mjs`; many `server/*.mjs` (providers/relay/jev/voice/sight/mind/
+  memory/tj*/krewe/claw/…). **Providers:** `local`, `nvidia-*`, `huggingface`(inert/baseUrl
+  empty), `kaggle`, `github`, `opencode-*`, `ngrok`, `kaggle-slot-N`; BYO `providers.mjs`; relay.
+- **LocalAI** §above; **Ollama** `:11434` (+`:18434` TJ CPU; locked ports); OpenAI `/v1`;
+  `Kizzy.Modelfile`; `providerCfg` fallback `LOCALAI_URL/v1`. **Model integrity:** weights
+  (`*.gguf/onnx/safetensors/bin/pt/pth/ckpt/pkl`) must match `models/manifest.json` + size +
+  SHA-256; else quarantine `~/.local/state/kizzy/quarantine`; `start.sh` refuses to start engine;
+  `node tools/model-verify.mjs [--pin|--pin-from-hf|--json]`; `nohf.mjs` blocks hub egress; in
+  checkout `models/` empty + `models/manifest.json` absent + passes. (`--pin-from-hf` exists in
+  the other repo but **nothing here may point at Hugging Face**; don't use.)
+- **Run/test:** `./start.sh [start|stop|status]`; steps integrity→LocalAI→voice `:8096`→app
+  `:8099`→`tools/kizzy-backup.mjs`; `node server/server.mjs`; `bash tools/kizzy-go.sh [--check]`
+  (TJ restart; no sudo); `node tools/bye.mjs`; `kizzy-go`, `kizzy-back`, `kizzy-launch`.
+  **Tests:** `for f in tools/tests/*.test.mjs; do node $f >/dev/null 2>&1 || echo FAIL $f; done`
+  (65 tests); no package test script. **Lint/standards:** `kizzy-standard`, `kizzy-spec`,
+  `bar-lint`, `mzpi lint`, `seccheck`, `stealth-check`, `designcheck`, `webperf`; no eslint.
+  **graphify** `query` before search / `update .` after edits; `graphify-out/` present.
+- **Ashley:** `node tools/mzpi.mjs` (10 rules; spec→review→test→security→perf→shipped; activate
+  before code; eta/clock; close writes `done/WO-n/`; projects `.kizzy/projects/`; roles hash-
+  locked; `docs/MZ_PI.md` printed not hand-edited; `mzpi.test.mjs` 40). **kizzy-version** commit/
+  `--push`(word) + `VERSION` + changelog + key/file guards. **kizzy-relay** (`--status/--reset/
+  --resume/--auto`). **kizzy CLI** `apps/kizzy-forge/.venv/bin/kizzy`. **kizzy-docs**. **kizzy-
+  backup**. **push-highclere.sh**→clean `KIZZY-HIGHCLERE` (snapshots; not to merge). Highclere
+  container `kizzy-claw`/`kizzy-gate` rootless **Podman**, not Docker; no keys; stopped.
+- **Voice:** Kokoro `:8096`, STT `:8097`, `voice.py`, no browser TTS; Chrome CDP `:9222`. **Web:**
+  plain no-build; one nav `kizzy-nav.js`; Kizzy panel `kizzy-agent.js`/`kizzy-follow.js`, nothing
+  covers Kizzy's face, persists across pages; `kv-*.json`. **Docs:** `docs/KIZZY_OWNERS_MANUAL.
+  md`, `beryl-vanity/HANDOFF.md`, `docs/KIZZY_LEAD_LOG.md`, `docs/CHANGELOG.md`, `docs/
+  KIZZY_SEVEN.md`, `docs/KIZZY_VANITY_MODELS.md`, `docs/KIZZY_HOLLA.md`, `docs/KIZZY_KREWE.md`,
+  `docs/OFFLINE_BUILDER.md`, `docs/LOCAL_TRAINING_PIPELINE.md`, `docs/FACTORY.md`, `docs/
+  PROJECT_PROTOCOL.md`, `docs/KIZZY_FRAMEWORK_V1.md`, `docs/KIZZY_STEALTH*.md`, `docs/
+  SECURITY*`/`NETWORK_DEFENSE*`, `docs/private`. `CLAUDE.md`/`AGENTS.md`/`.claude/`/`.kizzy/`.
+- **Security/rooms:** loopback only; never read/print keys, chats, voices, `data/neocortex.
+  json*`, settings, `data/`, `docs/private`, `.env*`; no secrets committed; no HF; no push/spend/
+  delete/GPU-rental without TJ; no sudo; do not restart Kizzy; **no two-letter word**; **no
+  erotic content**; anti-CSAM filter stays; nothing covers Kizzy's face; TJ mode = TJ machines;
+  Task mode safe; TJ vs Task chats separate; "say works only when a run shows it"; date + US
+  Central on every entry; report what ran/failed/not verified. `docs/KIZZY_STEALTH.md`, `docs/
+  NETWORK_DEFENSE_2026-12.md`, `docs/SECURITY_INVESTIGATION_2026-12-02.md`, `server/firstwall.
+  mjs`, `server/nohf.mjs`, `tools/netdefense/`, `tools/stealth-check.mjs`, `kizzy-standard`.
+  (Some pre-existing issues noted in the original handoff; not fixed here.)
