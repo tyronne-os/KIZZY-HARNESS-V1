@@ -57,6 +57,47 @@ Kizzy's face**; Kizzy Nine; **Ashley** protocol; **THE BAR** eval; **kizzy CLI**
 - **LocalAI** `:8080` `local` provider exists + model integrity; **no model in LocalAI**;
   Ollama `:11434`. 
 
+
+## Your exact provider preferences (2026-12-03 15:48 CST) — status + minimal change
+
+You want: **default model = DeepSeek v4.1 Flash**; **primary provider = NVIDIA**; **no Hugging Face
+exposure at all**; **provider/model menu section collapsed by default**; **Kaggle on the list**;
+**bottom entry = "TUNNELING" (ngrok)**. Not Kizzy Highclere.
+
+**Already true (read-only; not re-run; not restarted):**
+- **Collapsed-by-default section EXISTS.** `web/app.js` `renderModelMenu()` emits `modelGroupHead`
+  + `.modelGroupBody`; CSS `.modelGroupBody{display:none}` → open only `.open`; chev `▸`. 
+- **Kaggle EXISTS.** `kaggle`, `kaggle-voice`, `kaggle-slot-N`, `kslot-N`, provider key flow. 
+- **Tunnel EXISTS.** `ngrok`, `provider:'ngrok', keyOnly`, key + optional domain; comment "a key
+  row with no models (ngrok tunnel)". 
+- **No-HF guard EXISTS.** `server/nohf.mjs` blocks outbound to `huggingface.co/hf.space/hf.co`
+  (+children) incl fetch/http/https/WS + child env; `hf push` disabled; **nothing-points-at-HF**
+  rule. 
+
+**Not already true (honest):**
+- **Default model isn't DeepSeek v4.1 Flash.** Repo `KIZZY_MODEL=dolphin3-qwen2.5-3b`, `provider:
+  local`; project ALSO has **DeepSeek V4.1 Flash 1017** on **Vultr Inference / OpenCode Go** and
+  `opencode-go2`. **Your saved default can't be checked** (`data/settings.json` never read). 
+- **Primary provider isn't NVIDIA-only.** Repo `provider:local`, `kizzy-relay` order `vultr-
+  inference→opencode-go→nvidia-enterprise`, `EXPERT_PROVIDER→opencode-go2`. NVIDIA NIM + Enterprise
+  wired. **No key verified; no model called.** 
+- **"No HF exposure AT ALL" isn't fully met in-repo.** `MODEL_GROUPS` includes `{id:'huggingface',
+  label:'Hugging Face', provider:'huggingface'}` (line ~1256); `providers.huggingface` id; `hf`
+  git remote; `Kizzy.Modelfile FROM richardyoung/…`. `nohf` blocks egress anyway; nothing points
+  at HF. **Not changed; not restarted.** 
+- **ngrok isn't last; label isn't "TUNNELING".** Current order `…opencode, huggingface, ngrok,
+  kslot-N…`. 
+
+**Minimal reversible change (NOT applied; can't restart/verify; quiet repo + TJ restart first; V1
+closed→V2):** in `server/server.mjs` `MODEL_GROUPS`, **remove `{id:'huggingface',…}`**, keep
+`kaggle`/`kaggle-voice`, put NVIDIA first (`nvidia-nim`,`nvidia-enterprise`), make **`ngrok` last
+with `label:'TUNNELING'`** (keep `provider:'ngrok', keyOnly`), order kslots before it. Leave
+`.modelGroupBody{display:none}` (already collapsed). `git remote remove hf`. `Kizzy.Modelfile`
+`FROM` → local file (nothing points at a hub). **Default model + provider:** set in Settings
+(default model `DeepSeek v4.1 Flash`, provider NVIDIA; pick NIM vs Enterprise; key in Settings;
+not read/printed; **not verified; no spend; no GPU**) + `kizzy-relay --only…` order if wanted; 
+**TJ `bash tools/kizzy-go.sh`.** `nohf` stays; never create `~/.config/kizzy/hf-on`. 
+
 ### 5. CLI (and for me)
 `kizzy` (forge), `kizzy-spec`, `kizzy-standard`, `kizzy-docs`, `kizzy-version [--push]`, `kizzy-
 relay`, `kizzy-go`, `kizzy-backup`, `kizzy-back`, `kizzy-launch`, `kizzy-forge`, `node tools/
